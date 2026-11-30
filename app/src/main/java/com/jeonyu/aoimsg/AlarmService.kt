@@ -19,6 +19,7 @@ class AlarmService : Service() {
 
     private var player: MediaPlayer? = null
     private var vibrator: Vibrator? = null
+    private var currentLine: String = ""
 
     companion object {
         const val CH_ID = "aoi_alarm_v1"
@@ -36,6 +37,7 @@ class AlarmService : Service() {
         }
         val line = intent?.getStringExtra("line") ?: "AOI 쪽지"
         val text = intent?.getStringExtra("text") ?: "새 쪽지"
+        currentLine = line
         startForeground(NOTIF_ID, buildNotification(line, text))
         startRinging()
         return START_STICKY
@@ -115,6 +117,8 @@ class AlarmService : Service() {
     }
 
     private fun stopEverything() {
+        // "확인" 시 해당 라인 쪽지를 읽음 처리 -> 앱에서 또 읽을 필요 없음
+        try { Outbox.markRead(applicationContext, currentLine) } catch (e: Exception) {}
         isRinging = false
         try { player?.stop() } catch (e: Exception) {}
         try { player?.release() } catch (e: Exception) {}
